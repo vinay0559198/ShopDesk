@@ -1,0 +1,31 @@
+name: shopdesk-ui
+services:
+  desk:
+    image: python:3.12-alpine
+    command: ["python","-B","/app/server.py"]
+    user: "65534:65534"
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    ports: ["127.0.0.1:8898:8898"]
+    networks: [default,shop]
+    environment:
+      SHOP_N8N_HOST: ${SHOP_N8N_HOST:-n8n-local}
+    volumes:
+      - ./:/app:ro
+      - ${SHOP_DESK_STATE:?Choose a private state directory}:/state
+    secrets: [desk_key]
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://127.0.0.1:8898/',timeout=3)"]
+      interval: 20s
+      timeout: 5s
+      start_interval: 1s
+      start_period: 8s
+networks:
+  shop:
+    external: true
+    name: ${SHOP_N8N_NETWORK:-shopdesk_private}
+secrets:
+  desk_key:
+    file: ${SHOP_DESK_KEY:?Choose a private credential file}

@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+*.log
+__pycache__/
+private/
+.DS_Store
+*.sqlite*
+*.dump
+*.tar
+*.zip
+*.pem
+*.key
+state/
+secrets/

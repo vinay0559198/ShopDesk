@@ -1,0 +1,53 @@
+name: shopdesk-local
+services:
+  shopdb:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: shop
+      POSTGRES_USER: shop
+      POSTGRES_PASSWORD: ${SHOP_PASSWORD:?Set SHOP_PASSWORD in .env}
+      TZ: Asia/Kolkata
+    volumes:
+      - shopdata:/var/lib/postgresql/data
+      - ./db/01-schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./db/02-receipts.sql:/docker-entrypoint-initdb.d/02-receipts.sql:ro
+    networks: [data]
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U shop -d shop"]
+      interval: 4s
+      timeout: 4s
+      retries: 20
+  n8n:
+    image: ${N8N_IMAGE:-n8nio/n8n:2.49.6}
+    ports:
+      - "127.0.0.1:${EDITOR_PORT:-5679}:5678"
+    environment:
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?Set N8N_ENCRYPTION_KEY in .env}
+      N8N_DIAGNOSTICS_ENABLED: 'false'
+      GENERIC_TIMEZONE: Asia/Kolkata
+      TZ: Asia/Kolkata
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      shopdb:
+        condition: service_healthy
+    volumes:
+      - n8ndata:/home/node/.n8n
+      - ./workflow:/import:ro
+    networks: [data,default,odoo]
+  ollama:
+    image: ollama/ollama:${OLLAMA_TAG:-latest}
+    profiles: [local-model]
+    volumes:
+      - models:/root/.ollama
+    networks: [default]
+networks:
+  odoo:
+    external: true
+    name: odoo-local-n8n-link
+  data:
+    internal: true
+volumes:
+  shopdata:
+  n8ndata:
+  models:
