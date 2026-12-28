@@ -4,7 +4,7 @@ A customer asks whether an item is available and when their order will arrive. T
 
 Five agents share one n8n workflow. A supervisor picks the specialists needed for each question and checks their answers against Odoo. The language model runs locally through Ollama.
 
-## Features
+## Features:
 
 - **Products and freight services** — The Product Analyst looks up items by SKU, compares list prices and lists the freight options the business offers.
 - **Inventory** — The Inventory Planner shows how much stock is on hand, how much is free to sell and which items have fallen below their reorder levels.
